@@ -1,0 +1,74 @@
+site_name: 0378 Seguretat i alta disponibilitat
+site_description: Teoria del mòdul 0378 (MP11) Seguretat i alta disponibilitat – CFGS ASIX perfil ciberseguretat, 1r curs
+site_author: Diego González
+site_url: https://diegogonzalez48.github.io/0378-Seguretat-alta-disponibilitat/
+repo_url: https://github.com/diegogonzalez48/0378-Seguretat-alta-disponibilitat
+repo_name: 0378-Seguretat-alta-disponibilitat
+edit_uri: edit/main/docs/
+docs_dir: docs
+theme:
+  name: material
+  language: ca
+  # Fonts del sistema: el navegador no contacta amb Google Fonts.
+  font: false
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Mode fosc
+    - scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clar
+nav:
+  - Inici: index.md
+  - Laboratori i normes: laboratori.md
+  - "RA1 · Tractament segur de la informació":
+      - "A1 · Principis, vulnerabilitats, persones i contrasenyes": a1-principis.md
+      - "A2 · Criptografia, signatura i còpies de seguretat": a2-criptografia-copies.md
+  - "RA2 · Seguretat activa":
+      - "A3 · Programari maliciós, serveis i detecció": a3-seguretat-activa.md
+  - "RA3 · Accés remot":
+      - "A4 · Perímetre i accés remot segur": a4-perimetre-vpn.md
+  - "RA4 · Tallafocs":
+      - "A5 · Tallafocs de programari i de maquinari": a5-tallafocs.md
+  - "RA5 · Servidors proxy":
+      - "A6 · Servidors proxy": a6-proxy.md
+  - "RA6 · Alta disponibilitat":
+      - "A7 · Alta disponibilitat i virtualització": a7-alta-disponibilitat.md
+  - "RA7 · Legislació":
+      - "A8 · Legislació i normes de seguretat": a8-legislacio.md
+  - Annexos:
+      - "Annex · De l'antic MP11 a 2026-27": annex-historic.md
+  - Bibliografia i certificacions: bibliografia.md
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
