@@ -35,22 +35,25 @@ theme:
         name: Mode clar
 nav:
   - Inici: index.md
-  - Laboratori i normes: laboratori.md
-  - "RA1 · Tractament segur de la informació":
-      - "A1 · Principis, vulnerabilitats, persones i contrasenyes": a1-principis.md
-      - "A2 · Criptografia, signatura i còpies de seguretat": a2-criptografia-copies.md
-  - "RA2 · Seguretat activa":
-      - "A3 · Programari maliciós, serveis i detecció": a3-seguretat-activa.md
-  - "RA3 · Accés remot":
-      - "A4 · Perímetre i accés remot segur": a4-perimetre-vpn.md
-  - "RA4 · Tallafocs":
-      - "A5 · Tallafocs de programari i de maquinari": a5-tallafocs.md
-  - "RA5 · Servidors proxy":
-      - "A6 · Servidors proxy": a6-proxy.md
-  - "RA6 · Alta disponibilitat":
-      - "A7 · Alta disponibilitat i virtualització": a7-alta-disponibilitat.md
-  - "RA7 · Legislació":
-      - "A8 · Legislació i normes de seguretat": a8-legislacio.md
+  - Teoria del currículum:
+      - teoria/index.md
+      - "1. Pautes de seguretat": teoria/1-pautes-seguretat.md
+      - "2. Seguretat activa": teoria/2-seguretat-activa.md
+      - "3. Accés remot i perímetre": teoria/3-acces-remot.md
+      - "4. Tallafocs": teoria/4-tallafocs.md
+      - "5. Servidors proxy": teoria/5-proxy.md
+      - "6. Alta disponibilitat": teoria/6-alta-disponibilitat.md
+      - "7. Legislació i normes": teoria/7-legislacio.md
+  - Guia del laboratori:
+      - Laboratori i normes: laboratori.md
+      - "RA1 · A1 · Principis, vulnerabilitats, persones i contrasenyes": a1-principis.md
+      - "RA1 · A2 · Criptografia, signatura i còpies de seguretat": a2-criptografia-copies.md
+      - "RA2 · A3 · Programari maliciós, serveis i detecció": a3-seguretat-activa.md
+      - "RA3 · A4 · Perímetre i accés remot segur": a4-perimetre-vpn.md
+      - "RA4 · A5 · Tallafocs de programari i de maquinari": a5-tallafocs.md
+      - "RA5 · A6 · Servidors proxy": a6-proxy.md
+      - "RA6 · A7 · Alta disponibilitat i virtualització": a7-alta-disponibilitat.md
+      - "RA7 · A8 · Legislació i normes de seguretat": a8-legislacio.md
   - Annexos:
       - "Annex · De l'antic MP11 a 2026-27": annex-historic.md
   - Bibliografia i certificacions: bibliografia.md
