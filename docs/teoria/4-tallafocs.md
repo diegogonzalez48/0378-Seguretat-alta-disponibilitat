@@ -151,10 +151,13 @@ table inet filtre {
     ip saddr 192.168.10.0/24 tcp dport 22 accept
     tcp dport 443 accept
     ip protocol icmp accept
-    log prefix "descartat: " limit rate 5/minute
+    meta l4proto ipv6-icmp accept
+    limit rate 5/minute log prefix "descartat: "
   }
 }
 ```
+
+`limit` va **abans** de `log`: les instruccions s'executen d'esquerra a dreta, i a l'inrevés es registraria tot. La línia d'ICMPv6 és imprescindible: sense, IPv6 deixa de funcionar.
 
 | Cadena | Trànsit |
 | --- | --- |
@@ -228,6 +231,144 @@ Un error **immediat** indica un rebuig o un servei apagat; una **espera llarga**
 ### Documentació
 
 Esquema de zones, taula de regles amb el motiu, versió, com s'administra, còpies de la configuració i historial de canvis.
+
+## Aprofundiment
+
+### Un tallafoc de tres zones, provat de debò
+
+Laboratori amb quatre màquines: Internet (`198.51.100.50`), DMZ (`172.16.0.10`), interna (`192.168.10.20`) i el tallafoc al mig, amb nftables:
+
+```text
+chain reenvia {
+  type filter hook forward priority filter; policy drop;
+  ct state established,related accept
+  ct state invalid drop
+  iifname "wan"  oifname "dmz"  tcp dport 443 accept
+  iifname "lan0" oifname "dmz"  tcp dport { 22, 443 } accept
+  iifname "lan0" oifname "wan"  tcp dport { 80, 443 } accept
+  iifname "dmz"  oifname "lan0" reject with icmpx admin-prohibited
+}
+```
+
+| Des de | Cap a | Resultat | Temps |
+| --- | --- | --- | --- |
+| Internet | Web públic, 443 | Connecta | 0,04 s |
+| Interna | DMZ, 443 | Connecta | 0,01 s |
+| Interna | DMZ, 3306 | No connecta | **3,02 s** |
+| Interna | Internet, 80 | Connecta | 0,01 s |
+| Interna | Internet, 4444 | No connecta | **3,02 s** |
+| DMZ | Interna, 5432 | No connecta | **0,01 s** |
+| DMZ | Internet, 80 | No connecta | 3,02 s |
+| Internet | Interna, 445 | No connecta | 3,02 s |
+
+Mireu la columna del temps. On s'ha posat `reject`, l'error és **immediat**; on s'ha **descartat**, el client espera fins que es cansa (aquí, tres segons). El temps d'espera ja diu quina acció hi ha al darrere.
+
+La setena fila és una decisió: la DMZ **no pot sortir** a Internet. Si comprometen el web, no podrà baixar eines ni contactar amb ningú. A canvi, les actualitzacions han de venir per un proxy o un repositori intern.
+
+### El que veu cada servidor
+
+```text
+El web de la DMZ:       connexió de 198.51.100.50      ← l'adreça real del visitant
+El servidor d'Internet: connexió de 198.51.100.2       ← la del tallafoc, no la del PC
+```
+
+En publicar un servei es canvia la **destinació** (DNAT); en navegar, l'**origen** (SNAT o emmascarament). I la taula de connexions guarda les dues cares:
+
+```text
+src=192.168.10.20 dst=198.51.100.50 sport=49564 dport=80
+src=198.51.100.50 dst=198.51.100.2  sport=80    dport=49564   ← la resposta que s'espera
+```
+
+És la **memòria** que fa que un tallafoc sigui «amb estat».
+
+### Una regla ombrejada, enxampada
+
+Es vol bloquejar un PC i s'afegeix la regla **al final**:
+
+```text
+iifname "lan0" oifname "dmz" tcp dport { 22, 443 } accept
+…
+ip saddr 192.168.10.20 counter packets 0 bytes 0 drop       ← zero paquets
+```
+
+El PC continua entrant. El comptador a **zero** delata que la regla no s'arriba a avaluar mai. Posada **abans** de la que permet, funciona. Revisar els comptadors un cop al mes és la manera més barata de trobar regles inútils.
+
+### Regles a l'inrevés: de la necessitat a la regla
+
+| Petició | Regla dolenta | Regla bona |
+| --- | --- | --- |
+| «El web necessita la base de dades» | DMZ → interna, tot | `web01` → `bd01`, TCP 5432 |
+| «El proveïdor ha d'entrar» | Internet → servidor, 3389 | VPN del proveïdor → `srv-erp`, 443, fins al 30/06 |
+| «No em funciona l'aplicació» | Permetre tot el PC | Mirar al registre **quin** port es descarta i obrir-lo |
+| «Volem fer ping» | Permetre tot ICMP des d'arreu | *Echo* des de la xarxa de gestió |
+
+Abans d'obrir res, tres preguntes: **qui**, **cap a on** i **fins quan**.
+
+### No bloquejar ICMP a cegues
+
+Bloquejar tot ICMP «per seguretat» trenca coses:
+
+| Missatge | Si es bloqueja |
+| --- | --- |
+| *Destination unreachable / fragmentation needed* | Pàgines que es queden penjades, sobretot per VPN |
+| *Time exceeded* | `traceroute` deixa de funcionar |
+| ICMPv6 *neighbor discovery* | **IPv6 no funciona** |
+| *Echo* | Més difícil diagnosticar |
+
+Amb un tallafoc amb estat, els errors ICMP relacionats amb una connexió passen per `related`. L'*echo* es pot limitar en taxa.
+
+### La matriu de proves
+
+| Núm. | Des de | Prova | Esperat | Obtingut | Registre |
+| --- | --- | --- | --- | --- | --- |
+| P1 | Internet | `curl https://web` | 200 | | — |
+| P2 | Internet | `nmap -p- adreça pública` | Només 443 | | Descarts |
+| P3 | DMZ | `nc -zv 192.168.10.20 445` | Rebutjat | | Sí |
+| P4 | Interna | `nc -zv 172.16.0.10 3306` | Descartat | | Sí |
+| P5 | Convidats | `curl https://intranet` | Descartat | | Sí |
+| P6 | Tallafoc | Reiniciar i repetir P1–P5 | Igual | | |
+
+La **P6** s'oblida gairebé sempre: unes regles que es perden en reiniciar no són una configuració.
+
+## Exercicis resolts
+
+??? example "1. Ordenar regles"
+    Ordena: a) denegar tot; b) permetre la interna cap a Internet, 443; c) denegar 192.168.10.66 cap a tot arreu; d) permetre connexions establertes.
+
+    **d, c, b, a**. Primer les respostes, perquè són la majoria del trànsit; després l'excepció (més específica), el permís general i la regla final. Atenció: amb la *d* al davant, el PC .66 conserva les connexions que **ja tenia obertes**. Si està infectat, s'han d'esborrar també de la taula d'estats.
+
+??? example "2. Quantes regles calen?"
+    Amb un filtre **sense estat**, què cal per navegar per HTTPS? I amb estat?
+
+    Sense estat, dues: sortida cap al port 443, i **entrada des del port 443 de qualsevol servidor cap als ports 1024–65535** interns. La segona permet que un atacant enviï trànsit des del port 443 a qualsevol servei intern en un port alt. Amb estat, una: sortida nova cap al 443. Les respostes ja hi van incloses.
+
+??? example "3. Interpretar un registre"
+    ```text
+    03:12:01 LAN descartat TCP 192.168.10.37:50122 → 203.0.113.77:6667
+    03:13:01 LAN descartat TCP 192.168.10.37:50140 → 203.0.113.77:6667
+    03:14:01 LAN descartat TCP 192.168.10.37:50161 → 203.0.113.77:6667
+    ```
+
+    Una connexió **cada minut exacte**, de matinada, a la mateixa adreça i en un port que no és de navegació: és un programa, no una persona. Probablement programari maliciós que busca ordres. El filtratge de **sortida** l'ha frenat i l'ha descobert. S'aïlla el PC i s'investiga.
+
+??? example "4. Escriure les regles d'un servidor"
+    Un servidor web Linux: HTTPS per a tothom, SSH des de 192.168.99.0/24, i res més.
+
+    ```text
+    table inet filtre {
+      chain entrada {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iif "lo" accept
+        meta l4proto { icmp, ipv6-icmp } accept
+        tcp dport 443 accept
+        ip saddr 192.168.99.0/24 tcp dport 22 accept
+      }
+    }
+    ```
+
+    Falta el port 80? Només si es vol redirigir a HTTPS. Es comprova amb `nft -c -f fitxer`, s'aplica amb una reversió programada i es fa permanent.
 
 ## Preguntes de repàs
 

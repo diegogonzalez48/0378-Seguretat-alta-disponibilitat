@@ -226,6 +226,119 @@ Massa falsos positius fan que ningú miri les alertes, i aleshores és com no te
 
 Un correu maliciós hauria de topar amb: filtre de correu → persona formada → antivirus → compte sense privilegis → tallafoc → còpia de seguretat. Cap capa és perfecta; totes juntes ho fan difícil.
 
+## Aprofundiment
+
+### Un atac, pas a pas, i on s'hauria aturat
+
+| Hora | Què fa l'atacant | Què ho hauria frenat | Què ho hauria detectat |
+| --- | --- | --- | --- |
+| Dilluns, 9.10 | Correu amb una factura falsa | Filtre de correu; formació | Avís de la persona que el rep |
+| 9.14 | S'executa un programa | Control d'aplicacions | Antivirus per comportament |
+| 9.20 | Roba les contrasenyes del navegador | Gestor de contrasenyes amb MFA | — |
+| Dimarts, 2.00 | Entra per la VPN amb una credencial vàlida | **MFA** | Accés a una hora inusual |
+| 2.30 | Prova la mateixa contrasenya als servidors | Comptes d'administració separats | Molts inicis de sessió seguits |
+| Dijous, 3.00 | Esborra còpies i xifra | Còpia immutable; segmentació | Massa fitxers modificats |
+
+Van passar **tres dies** entre l'entrada i el dany. La majoria d'atacs tenen aquesta finestra: detectar-los a temps val tant com evitar-los.
+
+### Com detecta un antivirus
+
+Prova amb ClamAV, el fitxer inofensiu EICAR i dues firmes fetes a mà:
+
+| Fitxer | Firma pel **resum** | Firma pel **contingut** |
+| --- | --- | --- |
+| EICAR original | Detectat | Detectat |
+| El mateix amb **un salt de línia** de més | **No** detectat | Detectat |
+| El mateix codificat en Base64 | No detectat | **No** detectat |
+
+- La firma pel resum només reconeix **aquell** fitxer exacte.
+- La del contingut aguanta canvis petits, però no un empaquetament.
+- Per això calen l'heurística i el comportament: quan el programa es descodifica i **s'executa**, ja no es pot amagar igual.
+
+I per això «l'antivirus no ha trobat res» no vol dir «està net».
+
+### Llegir un registre d'accés
+
+```text
+02:14:01 Failed password for admin from 203.0.113.9
+02:14:03 Failed password for admin from 203.0.113.9
+   … 340 línies iguals …
+02:31:40 Failed password for ivet from 198.51.100.7
+02:31:41 Failed password for pau from 198.51.100.7
+02:31:42 Failed password for berta from 198.51.100.7
+02:31:43 Accepted password for nuria from 198.51.100.7
+```
+
+| Bloc | Tècnica | Es bloqueja amb |
+| --- | --- | --- |
+| `203.0.113.9` | **Força bruta**: un compte, moltes contrasenyes | Límit d'intents |
+| `198.51.100.7` | **Ruixat**: una contrasenya, molts comptes | Regla per origen i MFA |
+
+El que importa és **l'última línia**: el compte de la Núria **ha caigut**. S'ha de tancar la sessió, canviar la contrasenya i mirar què ha fet. Buscar només `Failed` l'hauria amagat.
+
+```bash title="Errors per adreça, i després els accessos correctes d'aquestes adreces"
+journalctl -u ssh --since yesterday | grep 'Failed password' |
+  grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn | head
+journalctl -u ssh --since yesterday | grep 'Accepted'
+```
+
+### Inventari: des de dins i des de fora
+
+| Port | `ss -tulpn` (dins) | `nmap` (fora) | Conclusió |
+| --- | --- | --- | --- |
+| 22 | `0.0.0.0:22` sshd | `open` | Correcte, si cal administrar-lo des d'allà |
+| 3306 | `127.0.0.1:3306` mysqld | `closed` | Correcte: només local |
+| 8080 | `0.0.0.0:8080` java | `filtered` | El tallafoc el tapa, però **el servei està massa obert** |
+| 5000 | *(no hi surt)* | `open` | **Alarma**: algú respon i l'equip diu que no |
+
+L'última fila pot ser una redirecció del tallafoc, un contenidor o un *rootkit* que amaga informació. Per això l'inventari es fa des dels dos costats.
+
+### Actualitzar amb criteri
+
+| Grup | Què | Quan |
+| --- | --- | --- |
+| **1. Pilot** | 5 % dels equips, de l'equip TIC | El primer dia |
+| **2. Primers usuaris** | 20 %, un de cada departament | Al cap de 2–3 dies |
+| **3. Resta** | Tothom | En una setmana |
+| **Emergència** | Vulnerabilitat que s'està explotant i exposada | **Avui**, saltant grups |
+
+Els servidors, amb còpia o instantània abans, finestra acordada i una prova del servei després. Es mesura el percentatge d'equips al dia, i es persegueixen els que falten: solen ser portàtils que fa mesos que ningú engega.
+
+### Resposta a una infecció: qui fa què
+
+1. **Aïllar** l'equip: treure el cable o la Wi-Fi. No apagar-lo.
+2. **Avisar** el responsable i apuntar l'hora.
+3. **Preguntar** sense culpar: què has obert, quan, què has vist?
+4. **Buscar altres equips** amb el mateix senyal: gairebé mai és un de sol.
+5. **Bloquejar** l'adreça o el fitxer a tot arreu.
+6. **Canviar les contrasenyes** des d'un equip net, i tancar sessions obertes.
+7. **Reinstal·lar** i restaurar dades d'abans de la infecció.
+8. **Corregir la causa** i escriure el que s'ha après.
+
+Si ens saltem el pas 4, l'equip net es torna a infectar. Si ens saltem el 8, tornarà a passar.
+
+## Exercicis resolts
+
+??? example "1. Classificar programari maliciós"
+    a) Un joc gratuït que, a més, envia les contrasenyes desades. b) Un programa que s'escampa per la xarxa sense que ningú faci res. c) Un que s'amaga perquè no surti a la llista de processos. d) Un que publicarà les dades si no pagues.
+
+    a) **Troià** amb un *infostealer*. b) **Cuc**. c) ***Rootkit***. d) ***Ransomware*** amb doble extorsió. Un mateix atac en pot combinar diversos.
+
+??? example "2. Fals positiu?"
+    L'antivirus posa en quarantena `actualitza.exe`, d'un proveïdor de confiança, a tres equips alhora. Què fas?
+
+    No el restaures ni l'elimines encara. Comproves la **signatura digital**, compares el resum amb el del web del fabricant i preguntes al proveïdor. Si és bo, es comunica al fabricant de l'antivirus i es fa una exclusió **per signatura**, no per carpeta. Si no es pot confirmar, es queda on és.
+
+??? example "3. Connexió des d'un hotel"
+    Una comercial ha d'enviar un pressupost des de la Wi-Fi de l'hotel i el navegador li mostra un avís de certificat a la web de l'empresa. Què li dius?
+
+    Que **no** l'accepti: algú podria estar interceptant. Primer cal mirar si és el portal d'accés de l'hotel (obrint una web qualsevol). Si l'avís continua, compartir la connexió del mòbil i fer servir la VPN. I que avisi, encara que se'n surti.
+
+??? example "4. Reduir la superfície"
+    Un servidor de fitxers té actius: SMB, SSH, un web de proves, el servei d'impressió i Telnet. Què fas amb cada un?
+
+    **SMB**: es queda, només per a la xarxa interna, sense la versió 1. **SSH**: es queda, amb claus i des de la xarxa de gestió. **Web de proves**: es treu, no només s'atura. **Impressió**: fora, no és la seva feina. **Telnet**: fora avui mateix. Després, `ss` i `nmap` per demostrar-ho.
+
 ## Preguntes de repàs
 
 ??? question "Quina diferència hi ha entre un virus i un cuc?"

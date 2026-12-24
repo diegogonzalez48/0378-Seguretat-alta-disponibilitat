@@ -131,9 +131,9 @@ Hi ha ACL de **fitxers** i ACL de **xarxa**, que filtren trànsit. Les dues segu
 
 ### 1.6.2 Establiment de polítiques de contrasenyes
 
-| Recomanació actual (NIST SP 800-63B) | Per què |
+| Recomanació actual (NIST SP 800-63B-4, 2025) | Per què |
 | --- | --- |
-| **Llargues**: millor una frase | La longitud compta més que els símbols |
+| **Llargues**: millor una frase. Mínim de **15 caràcters** si és l'únic factor, de 8 si n'hi ha un segon | La longitud compta més que els símbols |
 | Comprovar que no surtin en llistes filtrades | És el primer que es prova |
 | No obligar a canviar-les cada cert temps | Fa que la gent faci `Estiu2026`, `Tardor2026` |
 | Canviar-les si hi ha sospita | Aleshores sí |
@@ -215,6 +215,137 @@ Un **resum no és un xifratge**: no es pot tornar enrere.
 ### Per què cal un pla de protecció del perímetre
 
 Un equip connectat a Internet rep intents d'accés en pocs minuts, fets per programes automàtics. No cal ser important per ser atacat: n'hi ha prou amb ser **vulnerable i visible**. El pla decideix què s'exposa, què queda a dins i com es vigila. Es desenvolupa al [bloc 3](3-acces-remot.md).
+
+## Aprofundiment
+
+### Analitzar riscos amb números senzills
+
+Una acadèmia de 12 persones. Probabilitat i impacte van d'1 a 5, i el risc és el producte:
+
+| Actiu | Amenaça i vulnerabilitat | Prob. | Imp. | Risc | Tractament | Risc després |
+| --- | --- | :-: | :-: | :-: | --- | :-: |
+| Expedients d'alumnes | *Ransomware*; còpia en un disc sempre connectat | 4 | 5 | **20** | Reduir: còpia desconnectada i provada | 8 |
+| Correu | Pesca; sense segon factor | 5 | 4 | **20** | Reduir: MFA per a tothom | 8 |
+| Portàtils | Robatori; disc sense xifrar | 3 | 4 | **12** | Reduir: xifratge | 3 |
+| Servidor | Tall de corrent; sense SAI | 3 | 3 | **9** | Reduir: SAI | 3 |
+| Web informativa | Caiguda del proveïdor | 2 | 2 | **4** | **Acceptar**, per escrit | 4 |
+
+La taula serveix per **ordenar la feina**: es comença pels 20. El que queda després de les mesures és el **risc residual**, i l'accepta la direcció, no el tècnic. Els números són una estimació: el valor és la discussió que obliguen a tenir.
+
+### Un resum, a la pràctica
+
+Dos fitxers que només es diferencien en una xifra:
+
+```text
+«Pagar 100 euros a la Berta»  →  289d645b4d53ad4f…
+«Pagar 900 euros a la Berta»  →  9aba28093c7ddcec…
+```
+
+El resum canvia **del tot**, no una mica. Per això serveix per detectar qualsevol modificació, i per això no es pot endevinar el contingut a partir del resum.
+
+### Signar no és xifrar
+
+En Pau signa el primer fitxer. L'Ivet el comprova; després, algú canvia el 100 per un 900:
+
+```text
+$ gpg --verify pagament.asc pagament.txt
+gpg: Good signature from "pau <pau@example.com>"
+
+$ gpg --verify pagament.asc pagament-modificat.txt
+gpg: BAD signature from "pau <pau@example.com>"
+```
+
+| Vull… | Faig servir | Clau |
+| --- | --- | --- |
+| Que només l'Ivet ho llegeixi | Xifrar | **Pública** de l'Ivet |
+| Que se sàpiga que ho he escrit jo | Signar | La meva **privada** |
+| Totes dues coses | Signar i xifrar | Les dues |
+
+Un document signat es pot llegir. Un de xifrat sense signar no diu qui l'ha enviat.
+
+### Per què es combinen els dos tipus de xifratge
+
+Mesurat en un ordinador corrent:
+
+| Operació | Velocitat |
+| --- | --- |
+| AES-256 (simètrica) | Uns 8 900 MB per segon |
+| Signatura RSA de 3 072 bits | 1 117 operacions per segon, sobre un bloc de menys de 400 bytes |
+
+Xifrar una pel·lícula amb RSA seria inviable. Per això l'asimètrica només s'encarrega de **la clau**, i la simètrica, de **les dades**. Quan GPG xifra per a l'Ivet, el fitxer conté dues coses: una clau d'un sol ús xifrada amb la pública de l'Ivet, i el document xifrat amb aquesta clau.
+
+### Còpies que només desen el que canvia
+
+Un repositori amb **restic**: un fitxer de 38 MB i 200 fitxers petits (sortides reals).
+
+| Còpia | Què ha canviat | Espai afegit |
+| --- | --- | --- |
+| 1a | Tot és nou | 38,2 MiB |
+| 2a | Una línia en un fitxer | **70 KiB** |
+| 3a | S'hi afegeix una **còpia sencera** de la carpeta | **70 KiB** |
+
+La tercera sorprèn: són 38 MB més, però el programa reconeix blocs que **ja té** i no els torna a desar. És la **deduplicació**. Cada instantània es veu com una còpia completa, i no cal cadena d'incrementals per restaurar.
+
+I la prova que de debò importa:
+
+```text
+$ restic restore 16e6f061 --target /tmp/prova
+Summary: Restored 202 files/dirs (38.149 MiB) in 0:00
+$ restic check --read-data          # després d'espatllar un byte expressament
+Fatal: repository contains errors
+```
+
+`check --read-data` llegeix **totes** les dades. Una còpia pot fallar en silenci: s'ha de comprovar periòdicament, no el dia que fa falta.
+
+### Quant ocupa cada estratègia
+
+500 GB de dades, 20 GB nous cada dia, una completa el diumenge i quatre setmanes de conservació:
+
+| | Per setmana | 4 setmanes | Per restaurar dissabte |
+| --- | --- | --- | --- |
+| **Completa diària** | 7 × 500 = 3 500 GB | 14 000 GB | 1 còpia |
+| **Diferencial** | 500 + (20 + 40 + … + 120) = 920 GB | 3 680 GB | 2 còpies |
+| **Incremental** | 500 + 6 × 20 = 620 GB | 2 480 GB | 7 còpies |
+
+També compta el **temps**: 2 TB per una xarxa d'1 Gbit/s (uns 110 MB/s reals) triguen **5 hores**. Si la nit en té sis, amb 3 TB ja no hi cap.
+
+### Un correu de pesca, desmuntat
+
+> **De:** Suport TIC &lt;suport@empresa-ajuda.example&gt;
+> **Assumpte:** URGENT: el teu compte es tancarà avui
+> Benvolgut usuari, hem detectat un accés no autoritzat. Verifica la teva contrasenya **abans de les 14 h** o perdràs els teus correus: *empresa.example/verifica*
+
+| Senyal | On |
+| --- | --- |
+| **Urgència** i **por** | «avui», «perdràs» |
+| Domini semblant, no igual | `empresa-ajuda.example` |
+| Salutació genèrica | «Benvolgut usuari» |
+| Demana la contrasenya | Cap servei seriós ho fa |
+| L'enllaç visible pot no ser el real | Passar-hi el ratolí per sobre |
+
+Els textos fets amb IA ja no tenen faltes d'ortografia: **escriure bé ja no és cap garantia**. Compten l'adreça, el que demanen i si ho podem confirmar per un altre camí.
+
+## Exercicis resolts
+
+??? example "1. Quina propietat falla?"
+    a) Un alumne canvia la seva nota. b) El web cau el dia de la matrícula. c) Es perd un USB amb llistes de classe. d) Algú envia un correu fent-se passar per la directora.
+
+    a) **Integritat**. b) **Disponibilitat**. c) **Confidencialitat**; i també disponibilitat, si no n'hi havia cap altra còpia. d) **Autenticitat**.
+
+??? example "2. La còpia compleix 3-2-1?"
+    Una empresa té els fitxers al servidor, una còpia cada nit en un NAS de la mateixa sala i una altra en un disc USB que sempre hi està connectat.
+
+    Hi ha **tres** còpies i dos suports, però **cap és fora** ni desconnectada. Un incendi o un *ransomware* se les emporta totes. Correcció mínima: dos discos USB que es van alternant, amb un sempre a fora, o una còpia al núvol xifrada i immutable. I una prova de restauració cada trimestre.
+
+??? example "3. Llegir una ACL"
+    Carpeta `Notes`: Professorat, lectura i escriptura; Secretaria, lectura; Alumnat, sense accés. En Marc és professor en pràctiques i consta al grup Alumnat i al grup Professorat. Què passa?
+
+    Depèn del sistema: si «sense accés» vol dir que **no hi surt**, entra com a professor. Si és una **denegació explícita**, a Windows la denegació guanya i no pot entrar. La solució bona no és tocar la carpeta, sinó treure'l del grup que no li toca.
+
+??? example "4. Un SAI per al servidor"
+    El servidor i el commutador gasten 900 W. Quin SAI i quant aguanta amb una bateria de 1 800 Wh?
+
+    Amb un factor de potència de 0,9: 900 / 0,9 = 1 000 VA; amb un 30 % de marge, **1 300 VA** o el model següent. Durada: 1 800 × 0,9 (rendiment) / 900 = 1,8 h en teoria, i menys a mesura que la bateria envelleix. No cal que duri hores: ha de donar temps d'**apagar ordenadament**, i això s'ha d'automatitzar i provar.
 
 ## Preguntes de repàs
 

@@ -57,7 +57,7 @@ Un tècnic extern que accedeix a les dades d'un client treballa com a **encarreg
 
 Consentiment, contracte, obligació legal, interessos vitals, missió d'interès públic i interès legítim. El consentiment **no és** l'única ni sempre la millor. Ha de ser lliure, específic, informat i inequívoc: una casella ja marcada no serveix.
 
-A Espanya, un menor pot consentir per si mateix a partir dels **14 anys**.
+A Espanya, un menor pot consentir per si mateix a partir dels **14 anys**. Un projecte de llei orgànica preveia pujar-ho a 16: comprova'n l'estat.
 
 ### Drets de les persones
 
@@ -182,7 +182,117 @@ La ISO 27001 segueix el cicle **PDCA**: planificar, fer, comprovar i actuar. No 
 | --- | --- |
 | Propietat intel·lectual i programari | Text refós de la Llei de propietat intel·lectual |
 | Seguretat dels productes digitals | Reglament de ciberresiliència (UE) 2024/2847 |
-| Intel·ligència artificial | Reglament (UE) 2024/1689 |
+| Intel·ligència artificial | Reglament (UE) 2024/1689, modificat pel Reglament (UE) 2026/1744 |
+
+## Aprofundiment
+
+### Una bretxa, hora a hora
+
+Un divendres, algú envia per error un full amb nom, DNI i nota de 180 alumnes a una llista de famílies.
+
+| Moment | Què es fa | Per què |
+| --- | --- | --- |
+| Divendres, 13.05 | La persona **avisa** de seguida | El termini comença quan se'n té constància |
+| 13.15 | S'intenta retirar el correu i es demana als receptors que l'esborrin | Reduir el dany |
+| 13.30 | S'avisa el **delegat de protecció de dades** | Qui valora |
+| 15.00 | Es descriu: quines dades, quantes persones, qui ho ha rebut | Contingut de la notificació |
+| Divendres a dilluns | Es valora el risc: hi ha DNI i menors | Probablement **s'ha de notificar** |
+| Dilluns, abans de les 13.05 | Notificació a l'autoritat | **72 hores**: el cap de setmana compta |
+| Si el risc és alt | S'informa les famílies amb llenguatge clar | Article 34 |
+| Sempre | S'apunta al **registre intern** de bretxes | També si no es notifica |
+| Després | Es canvia el procés: enviaments amb eina i sense DNI | Que no torni a passar |
+
+En un centre públic, l'autoritat és l'**APDCAT**. Si falta informació, es notifica igualment i es completa després.
+
+!!! info "Canvis en tràmit"
+    La Comissió Europea va proposar el novembre de 2025 (*Òmnibus digital*) que només s'hagin de notificar les bretxes de risc alt, en **96 hores**. A desembre de 2026 no està aprovat: continuen valent les **72 hores**.
+
+### Triar la base legal
+
+| Tractament | Base | Per què no el consentiment |
+| --- | --- | --- |
+| Nòmina d'un treballador | Contracte i obligació legal | No s'hi pot negar: no seria lliure |
+| Expedient d'un alumne en un centre públic | Missió d'interès públic | No és optatiu |
+| Foto d'una excursió a la web | **Consentiment** | Sí que ho és, i es pot retirar |
+| Càmera a l'entrada d'una botiga | Interès legítim | No es pot demanar a cada persona |
+| Butlletí comercial | **Consentiment** (LSSI) | — |
+
+Error típic: demanar consentiment «per si de cas». Si la persona el retira, hauries de deixar de fer una cosa que la llei t'obliga a fer.
+
+### Una fitxa del registre d'activitats
+
+| Camp | Exemple |
+| --- | --- |
+| Activitat | Gestió d'usuaris de la xarxa |
+| Responsable | Institut (i contacte del DPD) |
+| Finalitat | Donar accés als serveis informàtics |
+| Base legal | Missió d'interès públic |
+| Persones i dades | Alumnat i personal: nom, usuari, grup, registres d'accés |
+| Destinataris | Proveïdor de correu, com a **encarregat** |
+| Transferències fora de l'EEE | Cap, o amb quina garantia |
+| Termini | Compte: fins a 30 dies després de la baixa. Registres: 12 mesos |
+| Mesures | MFA, xifratge, còpies, permisos per grup |
+
+Els terminis són una **decisió justificada** de l'organització, no un valor universal. Per a les càmeres, la llei sí que en fixa un: com a norma general, un mes com a màxim.
+
+### Drets, vistos des del servidor
+
+Una exalumna demana que s'esborrin les seves dades:
+
+1. **Comprovar la identitat** sense demanar més dades de les necessàries.
+2. **Què es pot esborrar?** El compte, els fitxers i les fotos, sí. L'expedient acadèmic, **no**: s'ha de conservar per obligació legal.
+3. **On són les dades?** Directori, correu, disc compartit, aplicació de gestió, proveïdors.
+4. **I les còpies de seguretat?** Normalment no s'editen: s'esborren quan caduquen, i si es restaura una còpia, es torna a aplicar la baixa.
+5. **Respondre en un mes**: què s'ha esborrat, què no i per què.
+
+Si ningú sap on són les dades, el dret no es pot complir. L'**inventari** és una mesura de compliment.
+
+### Intel·ligència artificial i dades
+
+El Reglament d'IA classifica els usos segons el **risc**:
+
+| Nivell | Exemple | Què implica |
+| --- | --- | --- |
+| **Prohibit** | Puntuació social; reconèixer emocions a l'aula o a la feina | No es pot fer |
+| **Alt risc** | Avaluar alumnes, seleccionar personal | Moltes obligacions, des del **2/12/2027** (es van ajornar el 2026) |
+| **Transparència** | Xats, imatges generades | Avisar que és una IA, des del 2/8/2026 |
+| **Mínim** | Filtre de correu brossa | Cap d'específica |
+
+I el RGPD s'hi aplica igualment: enganxar una llista d'alumnes en un xat extern és **comunicar dades** a un tercer.
+
+### Llicències de programari
+
+| Llicència | Es pot fer servir a l'empresa? | Obligació principal |
+| --- | --- | --- |
+| **MIT, BSD, Apache 2.0** | Sí | Mantenir l'avís d'autoria |
+| **GPL** | Sí | Si **distribueixes** una versió modificada, n'has de donar el codi amb la mateixa llicència |
+| **AGPL** | Sí | El mateix, també si l'ofereixes com a servei per xarxa |
+| **Gratuïta per a ús personal** | **No** | Cal llicència comercial |
+| **Prova de 180 dies** | Per avaluar | No en producció |
+
+«Gratuït» no vol dir «lliure», i «el codi és a GitHub» no vol dir que el puguis fer servir: sense llicència, tots els drets són de l'autor.
+
+## Exercicis resolts
+
+??? example "1. Dada personal?"
+    a) `info@empresa.example`. b) `berta.coll@empresa.example`. c) La mitjana de notes d'una classe de 30. d) La mitjana d'una classe on només hi ha una noia, separada per sexe. e) Un codi que substitueix el nom, amb la taula guardada en un altre servidor.
+
+    a) No, en general. b) **Sí**. c) No. d) **Sí**: se sap de qui és. e) **Sí**: està **pseudonimitzada**, no anònima, perquè algú pot desfer-ho.
+
+??? example "2. Quins papers juguen?"
+    Una botiga (A) contracta una empresa (B) per allotjar la web, i B guarda les còpies en un proveïdor de núvol (C).
+
+    A és **responsable**. B és **encarregada**, i C, **subencarregada**. Calen contracte entre A i B, autorització d'A perquè B faci servir C, i les mateixes obligacions a tota la cadena. Si C té una bretxa, avisa B, B avisa A, i **A** notifica.
+
+??? example "3. Revisar un formulari"
+    Una acadèmia demana per inscriure's a una xerrada gratuïta: nom, DNI, data de naixement, adreça, telèfon, correu i «accepto rebre publicitat» ja marcat.
+
+    **Minimització**: per a una xerrada n'hi ha prou amb nom i correu. La casella **no pot estar marcada** i ha d'anar separada de la inscripció. Falta informar: qui és el responsable, per a què, quant de temps, quins drets i on trobar la informació completa.
+
+??? example "4. Vigilar l'ordinador d'un empleat"
+    La direcció et demana que instal·lis, sense dir-ho a ningú, un programa que fa captures de pantalla a un treballador. Què respons?
+
+    Que així no es pot fer. L'empresa pot controlar l'ús dels equips, però ha de tenir **criteris fixats i comunicats abans**, i la mesura ha de ser necessària i **proporcionada**: unes captures contínues difícilment ho són. Demana la instrucció per escrit i proposa consultar el DPD o l'assessoria. Hi ha alternatives: registres d'accés, límits a les aplicacions. Una prova obtinguda malament, a més, pot no servir en un judici.
 
 ## Preguntes de repàs
 

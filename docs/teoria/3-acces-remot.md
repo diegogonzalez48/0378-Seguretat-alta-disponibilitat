@@ -239,6 +239,122 @@ La passarel·la **no decideix**: pregunta. RADIUS protegeix poc els missatges, i
 
 Un **pla de seguretat** diu què es protegeix, de què, amb quines mesures, qui n'és responsable i com es comprova. La configuració de la passarel·la ha de ser la **traducció** del pla: si una regla no hi surt, sobra la regla o falta al pla.
 
+## Aprofundiment
+
+### Què veu qui escolta
+
+El mateix accés, amb tres protocols:
+
+| | Telnet | SSH | VPN i després SSH |
+| --- | --- | --- | --- |
+| Adreces | Client i servidor | Client i servidor | Només els extrems del túnel |
+| Servei que es fa servir | Sí | Sí, pel port | **No** |
+| Usuari i contrasenya | **Sí** | No | No |
+| Ordres i respostes | **Sí** | No | No |
+| Volum i horari | Sí | Sí | Sí |
+
+El xifratge amaga el **contingut**, no que hi ha comunicació. Fins i tot amb VPN es pot saber que algú treballa a les tres de la matinada.
+
+### L'intercanvi de claus, amb números petits
+
+La Berta i en Pau es posen d'acord en veu alta en dos nombres: *p* = 23 i *g* = 5.
+
+| | Berta | Pau |
+| --- | --- | --- |
+| Secret, no el diu mai | *a* = 6 | *b* = 15 |
+| Calcula i envia | 5⁶ mod 23 = **8** | 5¹⁵ mod 23 = **19** |
+| Amb el que rep | 19⁶ mod 23 = **2** | 8¹⁵ mod 23 = **2** |
+
+Tots dos obtenen **2** sense haver-lo enviat. Qui escolta coneix 23, 5, 8 i 19, i hauria de descobrir el 6 o el 15. Amb números petits és fàcil; amb els reals, de centenars de xifres, inviable.
+
+El punt feble: si algú es posa **al mig**, pot fer un intercanvi amb cada un. Per això cal autenticar, amb un certificat o una clau coneguda. És el que comprova SSH quan avisa que l'empremta del servidor ha canviat.
+
+### RADIUS per dins
+
+Un servidor FreeRADIUS i una petició de prova (sortides reals):
+
+```text
+$ radtest berta Lab26 127.0.0.1 0 testing123
+Received Access-Accept
+    Tunnel-Type = VLAN
+    Tunnel-Medium-Type = IEEE-802
+    Tunnel-Private-Group-Id = "20"
+
+$ radtest berta dolenta 127.0.0.1 0 testing123
+Received Access-Reject
+```
+
+La resposta no diu només **sí o no**: també diu **a quina VLAN** ha d'anar la Berta. Això és l'**autorització**. I el que viatja per la xarxa:
+
+```text
+…  6265 7274 61 …        b e r t a      ← l'usuari, en clar
+…  c292 90e7 85f1 0b2f … ← la contrasenya, amagada amb el secret compartit
+```
+
+RADIUS clàssic només amaga la contrasenya, i amb un mètode antic (MD5). Tres conseqüències:
+
+- El secret compartit ha de ser **llarg i aleatori**, i diferent per a cada equip. `testing123` és el valor d'exemple: deixar-lo és un error habitual.
+- El trànsit va per la xarxa de gestió, dins d'una VPN o amb **RadSec** (TLS).
+- El servidor ha d'exigir l'atribut `Message-Authenticator`, que evita respostes falsificades (*BlastRADIUS*, 2024).
+
+### Els tres túnels de SSH, amb un cas cadascun
+
+| Cas | Ordre | Què obres |
+| --- | --- | --- |
+| Veure la web del SAI, que només és a la xarxa de gestió | `ssh -L 8443:10.0.99.20:443 salt` | `https://localhost:8443` al teu equip |
+| Ensenyar a un company una web que tens al portàtil | `ssh -R 9000:localhost:3000 servidor` | El port 9000 del servidor |
+| Navegar des de la xarxa de l'escola | `ssh -D 1080 salt` | Un proxy SOCKS al teu equip |
+
+A `-L 8443:10.0.99.20:443`, l'adreça del mig la resol **el servidor**, no tu: per això hi pots arribar.
+
+!!! warning "Un túnel també és una porta"
+    `-R` pot publicar un servei intern sense que el tallafoc ho vegi. A l'empresa es desactiva allà on no cal (`AllowTcpForwarding no`) i fer-ne servir un sense permís pot incomplir la política de seguretat.
+
+### Triar una solució d'accés remot
+
+| Necessitat | Solució | Per què |
+| --- | --- | --- |
+| 40 persones amb portàtil de l'empresa | VPN amb certificat i MFA | Equip conegut i persona comprovada |
+| Unir l'oficina i el magatzem | IPsec entre seus | Sempre activa, sense que ningú faci res |
+| Un proveïdor arregla una aplicació | Accés web publicat o equip de salt, amb caducitat | No cal donar-li **tota la xarxa** |
+| Persones amb ordinador propi | Escriptori virtual o portal web | Les dades no surten de l'empresa |
+| Un tècnic, de tant en tant | SSH per l'equip de salt | Registre i mínim accés |
+
+La VPN clàssica dona accés **a una xarxa**; les solucions de confiança zero, **a una aplicació**. La segona limita molt més el dany si roben el compte.
+
+### Del pla a la configuració
+
+| Frase del pla | Traducció |
+| --- | --- |
+| «El personal extern només accedeix a l'ERP» | Grup `vpn-externs`; regla cap a 10.10.10.40:443 i res més |
+| «Cap accés amb un sol factor» | MFA obligatori al servidor RADIUS |
+| «Els accessos es conserven un any» | Registre centralitzat amb retenció de 365 dies |
+| «En plegar, l'accés es retira el mateix dia» | La VPN consulta el directori; no hi ha usuaris locals |
+
+La darrera fila és la prova del cotó: **es dona de baixa un compte de prova i s'intenta entrar**.
+
+## Exercicis resolts
+
+??? example "1. Situar els servidors"
+    Una empresa té web públic, base de dades del web, correu, servidor de fitxers i controlador de domini. On va cada un?
+
+    **DMZ**: el web i la passarel·la de correu. **Xarxa de servidors**: base de dades, fitxers, controlador i bústies. La web necessita la base: s'obre **només** de la web a la base i al seu port. Posar la base a la DMZ «perquè és del web» és un error: les dades són el que es vol protegir.
+
+??? example "2. Feble o forta?"
+    Una gestoria de 9 persones i un hospital demanen el disseny del perímetre. Què proposes?
+
+    Gestoria: arquitectura **feble**, un tallafoc de tres potes amb suport i còpia de la configuració. Un segon equip costaria més de mantenir que el que aporta. Hospital: arquitectura **forta**, amb dos tallafocs de fabricants diferents, cada nivell duplicat, i segmentació interna per a l'equipament mèdic.
+
+??? example "3. La VPN connecta però no veig res"
+    L'usuari rep l'adreça 10.99.0.12, fa ping a la passarel·la del túnel i no arriba al servidor 10.10.10.20. Quines tres causes proves primer?
+
+    1. El tallafoc no permet el pas de la xarxa VPN a la de servidors. 2. El servidor (o el seu encaminador) **no sap tornar** a 10.99.0.0/24. 3. La xarxa de casa de l'usuari fa servir **les mateixes adreces** que l'empresa. La tercera és la més difícil de veure: per això una empresa no hauria de fer servir 192.168.1.0/24.
+
+??? example "4. Calcular el cost"
+    Línia dedicada: 650 €/mes. VPN: dues fibres de 60 €/mes i 1 200 € d'equips. A quants mesos surt a compte la VPN?
+
+    Diferència mensual: 650 − 120 = 530 €. 1 200 / 530 = 2,3: al **tercer mes**. Però si una hora aturats costa 2 000 €, dues caigudes sense compensació a l'any canvien la decisió. L'opció intermèdia: fibra i una segona línia d'un altre operador.
+
 ## Preguntes de repàs
 
 ??? question "Per què el servidor web públic no ha de ser a la xarxa interna?"

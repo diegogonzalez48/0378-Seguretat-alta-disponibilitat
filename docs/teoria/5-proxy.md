@@ -232,6 +232,150 @@ L'aplicació veu l'adreça del proxy, no la del client. Per això s'afegeix `X-F
 
 El registre dona hora, client, resultat, mida, adreça i usuari. Eines com GoAccess o SARG el converteixen en gràfiques: volum, webs més visitades, encerts de la memòria cau i peticions denegades.
 
+## Aprofundiment
+
+### Un matí de Squid, línia per línia
+
+Registre real d'un proxy de prova, amb les columnes principals:
+
+```text
+TCP_MISS/200      200412  GET http://web.example:8081/logo.bin   -      HIER_DIRECT
+TCP_MEM_HIT/200   200421  GET http://web.example:8081/logo.bin   -      HIER_NONE
+TCP_DENIED/403      3423  GET http://www.joc.example:8081/       -      HIER_NONE
+TCP_DENIED/407      3503  GET http://intranet.example:8081/      -      HIER_NONE
+TCP_MISS/200         252  GET http://intranet.example:8081/      berta  HIER_DIRECT
+TCP_TUNNEL/200      1694  CONNECT segur.example:8443             -      HIER_DIRECT
+TCP_DENIED/403      3399  CONNECT segur.example:22               -      HIER_NONE
+```
+
+| Línia | Què ha passat |
+| --- | --- |
+| 1 | No el tenia: l'ha demanat al servidor (`HIER_DIRECT`) |
+| 2 | **Encert**: servit des de la memòria, sense tocar el servidor (`HIER_NONE`) |
+| 3 | Domini de la llista de bloqueig |
+| 4 | Cal identificar-se |
+| 5 | La mateixa petició amb usuari: ara hi surt `berta` |
+| 6 | HTTPS: només es veu **el nom i el port** |
+| 7 | Algú vol fer servir el proxy com a túnel cap al port 22: denegat |
+
+La petició de la línia 6 era `https://segur.example:8443/nomines?dni=123`. Al registre no hi ha ni `nomines` ni el DNI: és el que veu, i el que **no** veu, un proxy sense inspecció TLS.
+
+### Les tres regles que mai han de faltar
+
+```text
+acl SSL_ports port 443
+acl CONNECT method CONNECT
+
+http_access deny CONNECT !SSL_ports      # 1. cap túnel cap a altres ports
+http_access allow interna                # 2. només la meva xarxa
+http_access deny all                     # 3. ningú més
+```
+
+Sense la primera, `CONNECT` permet travessar el proxy amb **qualsevol** protocol. És la causa de la línia 7.
+
+### *Basic* no protegeix la contrasenya
+
+En autenticar-se amb *Basic*, el navegador envia a cada petició:
+
+```text
+Proxy-Authorization: Basic YmVydGE6TGFiMjY=
+$ echo YmVydGE6TGFiMjY= | base64 -d
+berta:Lab26
+```
+
+Base64 és una **codificació**, no un xifratge: qualsevol ho desfà. Si es fa servir, la connexió entre client i proxy ha d'anar per TLS (`https_port`), i en un domini és millor Kerberos.
+
+### La memòria cau, en números
+
+Un laboratori de 30 equips baixa la mateixa actualització de 800 MB per una línia de 300 Mbit/s:
+
+| | Baixat d'Internet | Temps mínim |
+| --- | --- | --- |
+| Sense cau | 24 GB | 24 000 × 8 / 300 = 640 s, gairebé **11 minuts** amb la línia plena |
+| Amb cau | 0,8 GB | **21 segons** d'Internet; la resta, per la xarxa local |
+
+Funciona si el contingut va per HTTP o si el proxy és el repositori (com `apt-cacher-ng`). Amb HTTPS corrent, cada equip se'l baixarà sencer. Cal comprovar la **mida màxima d'objecte**: a Squid, per defecte és petita (4 MB) i una actualització no s'hi desaria.
+
+### La comprovació de salut que menteix
+
+HAProxy amb dos servidors. `web02` té el port obert, però l'aplicació respon error 500. Només comprovant el **port**:
+
+```text
+web01  web02  web01  web02       ← la meitat dels usuaris va a un servidor espatllat
+```
+
+Demanant una pàgina i exigint un 200:
+
+```text
+option httpchk GET /salut
+http-check expect status 200
+```
+
+```text
+web01 UP    L7OK  200
+web02 DOWN  L7STS 500
+web01  web01  web01  web01       ← web02 ha quedat fora
+```
+
+La pàgina `/salut` ha de comprovar el que l'aplicació necessita de debò (base de dades, disc), però **de pressa**: s'executa cada segon o dos.
+
+### Qui és el client?
+
+Darrere d'un proxy invers, l'aplicació rep totes les connexions des del **proxy**. L'adreça real va a la capçalera `X-Forwarded-For`, i aquí hi ha un parany: el client també la pot escriure.
+
+| El client envia | HAProxy hi afegeix | Què s'ha de llegir |
+| --- | --- | --- |
+| Res | `X-Forwarded-For: 203.0.113.5` | L'únic valor |
+| `X-Forwarded-For: 10.0.0.1` (fals) | Una **segona** capçalera amb l'adreça real | **L'últim** valor, el que ha posat el nostre proxy |
+
+Una aplicació que agafa el primer valor es pot enganyar per saltar-se un filtre per adreça o per amagar-se als registres. Dues mesures: que el proxy **esborri** la capçalera que arriba de fora, i que el servidor només accepti connexions **del proxy**.
+
+### Inspecció TLS: sí o no?
+
+| A favor | En contra |
+| --- | --- |
+| Es detecta programari maliciós dins d'HTTPS | El proxy veu contrasenyes i dades de salut |
+| Es pot filtrar per pàgina | La seva CA pot signar **qualsevol** web: si la roben, desastre |
+| | Trenca aplicacions que comproven el certificat |
+| | Cal base legal, informar-ne i excepcions |
+
+En un centre educatiu, el més proporcionat sol ser filtrar per **nom** (DNS i SNI) i no desxifrar.
+
+## Exercicis resolts
+
+??? example "1. Què fan aquestes regles?"
+    ```text
+    acl profes src 192.168.30.0/24
+    acl video  dstdomain .video.example
+    http_access allow profes
+    http_access deny video
+    http_access allow all
+    ```
+
+    El professorat pot anar a tot arreu, la resta a tot menys als vídeos. Però hi ha un error greu: `allow all` deixa el proxy **obert** a qualsevol que hi arribi. Ha de ser `allow alumnat` (o la xarxa interna) i acabar amb `deny all`.
+
+??? example "2. Escriure un filtre"
+    A l'aula d'exàmens (192.168.40.0/24) només s'ha de poder entrar a `moodle.example.com`, en qualsevol horari.
+
+    ```text
+    acl examens src 192.168.40.0/24
+    acl permes  dstdomain moodle.example.com
+    http_access allow examens permes
+    http_access deny  examens
+    ```
+
+    Abans de les regles generals. I al tallafoc, bloquejar la sortida directa d'aquesta xarxa, incloent-hi el DNS cap a fora i UDP 443. Cal comprovar que Moodle no carregui res d'altres dominis: si ho fa, es veurà als `403` del registre.
+
+??? example "3. Diagnosticar"
+    Els usuaris naveguen, però la web interna `intranet.empresa.lab` dona 503 a través del proxy. Des del servidor proxy, `curl http://intranet.empresa.lab` tampoc funciona. On és el problema?
+
+    Al **proxy**, que no hi arriba: DNS intern mal configurat en aquell servidor, o el tallafoc entre la DMZ i la xarxa interna. La millor solució no és obrir-lo: les adreces internes han d'anar en l'**excepció** del client i no passar pel proxy.
+
+??? example "4. Dimensionar"
+    200 usuaris, amb pics de 40 connectats alhora a 5 Mbit/s. El registre fa 150 bytes per petició i cada usuari en fa 6 000 al dia. Quina targeta de xarxa i quant disc per a 90 dies?
+
+    Trànsit: 40 × 5 = 200 Mbit/s, que **entren i surten** pel proxy: 400 Mbit/s. N'hi ha prou amb 1 Gbit/s. Registre: 200 × 6 000 × 150 = 180 MB al dia; en 90 dies, **16,2 GB** (molt menys comprimit). I la pregunta prèvia: calen 90 dies? És un registre de navegació de persones: com menys, millor.
+
 ## Preguntes de repàs
 
 ??? question "Un centre vol controlar on navega l'alumnat. Proxy directe o invers?"

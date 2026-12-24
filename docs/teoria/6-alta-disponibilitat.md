@@ -304,6 +304,124 @@ Per a una demanda que creix, cal **mesurar** l'evolució, preveure quan s'esgota
 
 Esquema amb els SPOF eliminats i els que queden, RTO i RPO, comportament previst davant de cada fallada, resultat de l'última prova i procediment manual per si l'automàtic no funciona.
 
+## Aprofundiment
+
+### Una commutació cronometrada
+
+Dos servidors amb **keepalived** i l'adreça virtual `192.168.77.100`. Un client demana la pàgina deu cops per segon mentre es desconnecta el principal (resultat real):
+
+```text
+27 respostes   lb01
+ 9 intents     --          ← sense servei
+54 respostes   lb02
+```
+
+El tall va durar uns **3,7 segons**. No és casualitat; VRRP té una fórmula:
+
+> espera = 3 × interval + (256 − prioritat) / 256
+> Amb un anunci cada segon i prioritat 60: 3 × 1 + 196 / 256 = **3,77 s**
+
+Es pot reduir l'interval, però amb una xarxa carregada es perdrien anuncis i hi hauria commutacions sense motiu. Un botó de recàrrega ja cobreix 4 segons; per a una trucada de veu, són molts.
+
+El que **no** es veu en aquesta prova: les sessions obertes. Si la cistella de la compra es desava a la memòria de `lb01`, s'ha perdut.
+
+### Per què funciona RAID 5
+
+La paritat és un **XOR** (O exclusiu) dels altres blocs:
+
+```text
+disc 1:   N  O  M  I  N  E  S  ␣
+disc 2:   F  A  C  T  U  R  E  S
+paritat:  08 0e 0e 1d 1b 17 16 73
+```
+
+S'espatlla el disc 2. Disc 1 XOR paritat = `FACTURES`. Es recupera **sense haver-ne cap còpia**. I si se n'espatllen dos, no hi ha prou informació.
+
+La reconstrucció llegeix **sencers** tots els altres discos. Amb quatre discos de 16 TB a 200 MB/s:
+
+| | |
+| --- | --- |
+| Temps mínim | 16 TB / 200 MB/s = **22 hores**, i més si el servidor treballa |
+| Dades que cal llegir sense cap error | 48 TB |
+| Probabilitat teòrica de trobar un error de lectura (1 cada 10¹⁵ bits) | Un **32 %** |
+
+La xifra és pessimista, perquè els discos reals solen anar millor que l'especificació, però explica per què amb discos grans es tria RAID 6 o 10. Un sistema com ZFS, a més, només reconstrueix el que hi ha ocupat i detecta dades corruptes amb resums.
+
+### Calcular la disponibilitat d'un servei
+
+Un web depèn, **en sèrie**, de tres elements:
+
+| Element | Disponibilitat |
+| --- | --- |
+| Servidor | 99,9 % |
+| Línia d'Internet | 99,5 % |
+| Corrent | 99,95 % |
+| **Conjunt** | 0,999 × 0,995 × 0,9995 = **99,35 %** → 57 hores l'any |
+
+El conjunt és **pitjor que el pitjor** dels elements. On s'inverteix? Doblant la línia (dos operadors, 99,9975 %):
+
+> 0,999 × 0,999975 × 0,9995 = **99,85 %** → 13 hores l'any
+
+Doblar el servidor hauria millorat molt menys. Primer es calcula, i després es compra.
+
+I una altra via: amb un MTBF de 2 000 hores, passar l'MTTR de 4 hores a 1 puja del 99,80 % al 99,95 %. Un **recanvi al calaix** i un procediment escrit són alta disponibilitat barata.
+
+### Dimensionar un clúster amb N+1
+
+Tres nodes amb 128 GB de memòria cadascun, dels quals 8 són per a l'hipervisor:
+
+- Memòria total per a màquines: 3 × 120 = 360 GB.
+- **Utilitzable amb N+1**: 2 × 120 = **240 GB**. La resta s'ha de deixar lliure.
+- Si es fan servir 300 GB, el clúster funciona… fins al dia que cau un node i **no hi caben**.
+
+Cal vigilar-ho: les màquines noves es van menjant la reserva a poc a poc, i ningú ho nota fins que fa falta.
+
+### Rèplica, instantània i còpia, davant de quatre desastres
+
+| Desastre | RAID | Rèplica | Instantània | Còpia fora |
+| --- | :-: | :-: | :-: | :-: |
+| S'espatlla un disc | ✔ | ✔ | — | ✔, lenta |
+| Algú esborra una carpeta | — | — | ✔ | ✔ |
+| *Ransomware* amb permisos d'administrador | — | — | Pot esborrar-les | ✔ si és immutable |
+| Incendi | — | ✔ si és a un altre lloc | — | ✔ |
+
+Cap columna ho té tot. L'**RTO** baix el dona la redundància; protegir-se dels errors i dels atacs, la còpia.
+
+### Provar-ho com cal
+
+| Prova | Què es mesura | Error que descobreix |
+| --- | --- | --- |
+| Treure el cable del principal | Segons de tall | Interval massa llarg |
+| Matar només el servei, no la màquina | Si commuta | VRRP no mira el servei: cal `track_script` |
+| Tallar la xarxa **entre** nodes | Si hi ha dos principals | Falta de quòrum |
+| Apagar de cop el node amb més càrrega | Si la resta ho aguanta | Falta de reserva |
+| Tornar a engegar el primer | Si hi ha un segon tall | *Failback* automàtic |
+| Restaurar una còpia en un altre lloc | Hores reals | RTO fals |
+
+La segona fila és clàssica: keepalived veu que la màquina és viva, però Nginx està aturat i ningú rep la web.
+
+## Exercicis resolts
+
+??? example "1. Trobar els SPOF"
+    Dos servidors web, un balancejador, una base de dades, dos commutadors i una línia. Quins són els punts únics de fallada?
+
+    El **balancejador**, la **base de dades** i la **línia**. També cal mirar el que no surt al dibuix: si els dos servidors són al mateix hipervisor, endollats a la mateixa regleta o fan servir el mateix DNS. Ordre d'actuació: el que falla més sovint i costa menys de doblar, que sol ser la línia.
+
+??? example "2. Triar el RAID"
+    a) Servidor de base de dades amb quatre discos. b) Arxiu de vídeo amb vuit discos de 18 TB. c) Disc de sistema d'un servidor. d) Memòria temporal que es pot regenerar.
+
+    a) **RAID 10**: moltes escriptures petites. b) **RAID 6**: capacitat de 6 × 18 = 108 TB i aguanta dues fallades. c) **RAID 1**. d) **RAID 0**, sabent que es perdrà. A tots, menys a l'últim, un disc de recanvi i avís quan es degrada: un RAID degradat que ningú mira és un disc sol.
+
+??? example "3. Quòrum entre dos edificis"
+    Sis nodes, tres a cada edifici. Es talla la fibra que els uneix. Què passa i com ho arregles?
+
+    La majoria de sis és **quatre**: cap edifici la té i **s'atura tot**, tot i que tots els nodes funcionen. Cal un **testimoni** en un tercer lloc. Amb set vots, l'edifici que el veu en té quatre i continua. Posar el testimoni en un dels dos edificis només canvia quin edifici mana.
+
+??? example "4. Tenir en compte el negoci"
+    Una botiga en línia factura 1 500 € per hora, de 9 a 21 h. Ha tingut 6 hores d'aturada aquest any. Li ofereixen un clúster per 9 000 € l'any que les reduiria a 30 minuts. Surt a compte?
+
+    Estalvi: 5,5 h × 1 500 € = 8 250 € **de facturació**; amb un marge del 30 %, 2 475 €. No surt a compte només per això. Abans hi ha opcions més barates: monitoratge, recanvi i procediment. Canviaria la resposta si l'aturada caigués en campanya de Nadal o si hi hagués penalitzacions per contracte.
+
 ## Preguntes de repàs
 
 ??? question "Quants minuts pot estar aturat a l'any un servei del 99,99 %?"
