@@ -142,6 +142,10 @@ $ restic -r /mnt/discusb/repo forget --keep-daily 7 --keep-weekly 4 --prune
 restic xifra i deduplica les còpies. A Windows, Veeam Agent Free o la còpia de seguretat de Windows fan la funció
 equivalent. **Una còpia que no s'ha restaurat mai no és una còpia, és una esperança.**
 
+!!! tip "Per aprofundir: Còpies segures"
+    L'última ordre neteja **per quantitat** i serveix per a un disc que només toca l'administrador. Si un intrús pot afegir còpies falses, aquesta neteja pot acabar esborrant les bones: ho veuràs al
+    [lab 2 de Còpies segures](https://diegogonzalez48.github.io/Copies-Segures/labs/lab2-intrus/). Si comences, llegeix abans la [teoria](https://diegogonzalez48.github.io/Copies-Segures/teoria/), que no demana instal·lar res.
+
 ## 7. Comprovació
 
 **Pt2:** verificació del resum i de la signatura d'una ISO, parell de claus GnuPG amb l'empremta comprovada amb
