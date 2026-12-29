@@ -80,6 +80,9 @@ Com reconèixer un correu de pesca: remitent real (no el nom que es mostra), enl
     El que publiques a les xarxes (on treballes, qui són els teus companys, quan fas vacances) és la matèria
     primera de la pesca dirigida. A C038 estudiaràs l'OSINT a fons.
 
+!!! tip "Per aprofundir: phishing i fals directiu"
+    Material opcional de Correu segur: el [phishing d'avui](https://diegogonzalez48.github.io/Correu-Segur/l6-phishing/), el [frau del fals directiu](https://diegogonzalez48.github.io/Correu-Segur/l7-frau/) i un [triatge en grup](https://diegogonzalez48.github.io/Correu-Segur/labs/lab3/) que no necessita ordinador.
+
 ## 5. Contrasenyes, MFA i claus d'accés
 
 Les recomanacions actuals (NIST SP 800-63B-4 i guies CCN-STIC) han canviat respecte a les de fa uns anys:
