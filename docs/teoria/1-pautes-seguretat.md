@@ -245,6 +245,8 @@ El resum canvia **del tot**, no una mica. Per això serveix per detectar qualsev
 
 ### Signar no és xifrar
 
+[![Per xifrar es fa servir la clau pública de qui rep; per signar, la privada de qui signa](../assets/images/claus-publica-privada.svg){ width="800" loading=lazy }](../assets/images/claus-publica-privada.svg)
+
 En Pau signa el primer fitxer. L'Ivet el comprova; després, algú canvia el 100 per un 900:
 
 ```text

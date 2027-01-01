@@ -122,6 +122,8 @@ Xifrar el disc protegeix les dades **si roben l'equip apagat**. Amb l'equip enc�
 
 ## 6. Còpies de seguretat
 
+[![Tres còpies en dos suports, una fora i immutable: el programa de segrest xifra les dues connectades però no la de fora](assets/images/copies-321.svg){ width="800" loading=lazy }](assets/images/copies-321.svg)
+
 | Tipus | Copia | Restaurar necessita |
 | --- | --- | --- |
 | Completa | Tot | Només la darrera completa |

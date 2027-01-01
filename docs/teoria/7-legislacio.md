@@ -31,6 +31,8 @@ La protecció de dades és un **dret fonamental** (article 8 de la Carta de Dret
 
 ### Figures
 
+[![Persona interessada, responsable, encarregat, delegat i autoritat de control, i què passa entre ells](../assets/images/figures-rgpd.svg){ width="800" loading=lazy }](../assets/images/figures-rgpd.svg)
+
 | Figura | Qui és | Exemple |
 | --- | --- | --- |
 | **Interessat** | La persona a qui pertanyen les dades | L'alumna |

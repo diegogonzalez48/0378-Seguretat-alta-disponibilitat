@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">En sèrie es perd, en paral·lel es guanya</title>
+<desc id="d">Dos components del 99 per cent en sèrie donen un 98,01 per cent. En paral·lel donen un 99,99 per cent. Si davant hi ha un sol repartidor del 99,9 per cent, el conjunt baixa al 99,89 per cent.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker></defs>
+<rect x="1" y="1" width="798" height="428" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">En sèrie es perd, en paral·lel es guanya</text>
+<rect x="28" y="62" width="744" height="104" rx="12" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="42" y="85" font-size="15" fill="#b3261e" text-anchor="start" font-weight="700">En sèrie: calen tots dos</text>
+<text x="686" y="114" font-size="22" fill="#b3261e" text-anchor="middle" font-weight="700">98,01 %</text>
+<text x="686" y="136" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">174 h de tall l&#x27;any</text>
+<text x="42" y="154" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">0,99 × 0,99</text>
+<rect x="28" y="178" width="744" height="104" rx="12" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="42" y="201" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">En paral·lel: n&#x27;hi ha prou amb un</text>
+<text x="686" y="230" font-size="22" fill="#00695c" text-anchor="middle" font-weight="700">99,99 %</text>
+<text x="686" y="252" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">53 min l&#x27;any</text>
+<text x="42" y="270" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">1 − 0,01 × 0,01</text>
+<rect x="28" y="294" width="744" height="104" rx="12" fill="#fdeedd" stroke="#a34700" stroke-width="1.6"/>
+<text x="42" y="317" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">El repartidor també compta</text>
+<text x="686" y="346" font-size="22" fill="#a34700" text-anchor="middle" font-weight="700">99,89 %</text>
+<text x="686" y="368" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">9,6 h l&#x27;any</text>
+<text x="42" y="386" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">0,999 × 0,9999</text>
+<polyline points="300,122 590,122" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="338.0" y="108.0" width="84" height="28" rx="9" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.8"/>
+<text x="380" y="126.9" font-size="14" fill="#b3261e" text-anchor="middle" font-weight="700">99 %</text>
+<rect x="458.0" y="108.0" width="84" height="28" rx="9" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.8"/>
+<text x="500" y="126.9" font-size="14" fill="#b3261e" text-anchor="middle" font-weight="700">99 %</text>
+<polyline points="300,236 330,236 330,214 460,214 460,236 610,236" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<polyline points="330,236 330,258 460,258 460,236" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="353.0" y="200.0" width="84" height="28" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="395" y="218.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">99 %</text>
+<rect x="353.0" y="244.0" width="84" height="28" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="395" y="262.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">99 %</text>
+<polyline points="420,352 450,352 450,330 580,330 580,352 610,352" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<polyline points="450,352 450,374 580,374 580,352" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="473.0" y="316.0" width="84" height="28" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="515" y="334.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">99 %</text>
+<rect x="473.0" y="360.0" width="84" height="28" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.8"/>
+<text x="515" y="378.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">99 %</text>
+<polyline points="280,352 420,352" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="308.0" y="338.0" width="84" height="28" rx="9" fill="#fdeedd" stroke="#a34700" stroke-width="1.8"/>
+<text x="350" y="356.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="700">99,9 %</text>
+<text x="400" y="418" font-size="14" fill="#17313a" text-anchor="middle" font-weight="600">Només val si les fallades són independents: dos servidors al mateix endoll cauen junts.</text>
+</svg>

@@ -33,6 +33,8 @@ La disponibilitat millora fent que falli menys (més MTBF) o, sovint més barat,
 
 ### En sèrie i en paral·lel
 
+[![Dos servidors del 99 % donen 98,01 % en sèrie i 99,99 % en paral·lel](../assets/images/serie-paral-lel.svg){ width="800" loading=lazy }](../assets/images/serie-paral-lel.svg)
+
 - **En sèrie** (tots calen): es multipliquen. Dos components del 99 % donen 98,01 %.
 - **En paral·lel** (n'hi ha prou amb un): dos del 99 % donen 99,99 %, si les fallades són independents.
 

@@ -22,10 +22,7 @@ amb proxy:    client ◄──► proxy ◄──► servidor
 | Serveix per a | Controlar la navegació, memòria cau | Repartir càrrega, TLS, protegir aplicacions |
 | Exemples | Squid | Nginx, HAProxy, Apache |
 
-```text
-usuaris ──► proxy directe ──► Internet
-Internet ──► proxy invers ──► servidors web
-```
+[![El proxy directe surt en nom de la gent de dins; l'invers rep en nom dels servidors](../assets/images/proxy-directe-invers.svg){ width="800" loading=lazy }](../assets/images/proxy-directe-invers.svg)
 
 ### Altres classificacions
 
