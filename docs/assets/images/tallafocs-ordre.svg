@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Què fa un tallafocs amb cada paquet</title>
+<desc id="d">El paquet passa per una llista de regles en ordre. Primer, si és d&#x27;una connexió ja acceptada, passa. Després es compara amb cada regla permesa. Si cap no coincideix, es registra i es descarta.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="468" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Què fa un tallafocs amb cada paquet</text>
+<rect x="37.0" y="77.0" width="150" height="54" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="112" y="100.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">Paquet</text>
+<text x="112" y="119.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">arriba</text>
+<polyline points="112,132 112,152" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="40" y="156" width="520" height="58" rx="9" fill="#ffffff" stroke="#00695c" stroke-width="1.8"/>
+<circle cx="66" cy="185" r="13" fill="#00695c"/>
+<text x="66" y="190" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="92" y="181" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">És d&#x27;una connexió que ja vaig acceptar?</text>
+<text x="92" y="202" font-size="13" fill="#48606a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ct state established,related accept</text>
+<polyline points="562,185 664,185" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<text x="612" y="176" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">sí</text>
+<polyline points="112,216 112,228" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<text x="126" y="227" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">no</text>
+<rect x="40" y="230" width="520" height="58" rx="9" fill="#ffffff" stroke="#00695c" stroke-width="1.8"/>
+<circle cx="66" cy="259" r="13" fill="#00695c"/>
+<text x="66" y="264" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="92" y="255" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Va al web públic?</text>
+<text x="92" y="276" font-size="13" fill="#48606a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ip daddr 172.16.0.10 tcp dport 443 accept</text>
+<polyline points="562,259 664,259" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<text x="612" y="250" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">sí</text>
+<polyline points="112,290 112,302" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<text x="126" y="301" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">no</text>
+<rect x="40" y="304" width="520" height="58" rx="9" fill="#ffffff" stroke="#00695c" stroke-width="1.8"/>
+<circle cx="66" cy="333" r="13" fill="#00695c"/>
+<text x="66" y="338" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="92" y="329" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">És la LAN que surt a navegar?</text>
+<text x="92" y="350" font-size="13" fill="#48606a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">iifname &quot;lan0&quot; tcp dport { 80, 443 } accept</text>
+<polyline points="562,333 664,333" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<text x="612" y="324" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700">sí</text>
+<polyline points="112,364 112,376" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<text x="126" y="375" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">no</text>
+<rect x="666.0" y="156.0" width="100" height="206" rx="9" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="716" y="264.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Passa</text>
+<rect x="40" y="378" width="520" height="44" rx="9" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.8"/>
+<text x="60" y="405" font-size="15" fill="#b3261e" text-anchor="start" font-weight="700">Cap regla no coincideix: es registra i es descarta</text>
+<polyline points="562,400 664,400" fill="none" stroke="#b3261e" stroke-width="3" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<rect x="666.0" y="378.0" width="100" height="44" rx="9" fill="#b3261e" stroke="#b3261e" stroke-width="1.8"/>
+<text x="716" y="405.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Fora</text>
+<text x="400" y="450" font-size="14" fill="#17313a" text-anchor="middle" font-weight="600">Mana la primera que coincideix. Una regla que va darrere d&#x27;una de més àmplia no s&#x27;aplica mai.</text>
+</svg>

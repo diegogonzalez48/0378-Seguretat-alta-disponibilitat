@@ -64,6 +64,8 @@ servidor, i **entorns de prova** idèntics al de producció per simular caigudes
 
 ## 4. Servidor redundant amb IP flotant (keepalived)
 
+[![Quan cau el web de web01, web02 agafa l'adreça 172.16.0.100](assets/images/ip-flotant.svg){ width="800" loading=lazy }](assets/images/ip-flotant.svg)
+
 Dos servidors web (web01 i web02) comparteixen una **IP virtual** (VIP). El protocol **VRRP** decideix quin la
 té; si el principal cau, l'altre la pren en un o dos segons.
 

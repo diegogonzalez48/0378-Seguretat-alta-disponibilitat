@@ -128,6 +128,8 @@ Una regla té **condicions** i una **acció**.
 
 ### L'ordre importa
 
+[![El paquet es compara amb cada regla per ordre; si cap no coincideix, es registra i es descarta](../assets/images/tallafocs-ordre.svg){ width="800" loading=lazy }](../assets/images/tallafocs-ordre.svg)
+
 S'avaluen **de dalt a baix** i, a la majoria de tallafocs, s'aplica la **primera** que coincideix. Si la regla 6 fos la primera, no passaria cap paquet. Una regla que mai no s'arriba a avaluar perquè una d'anterior la tapa és una regla **ombrejada**.
 
 ### Bones pràctiques

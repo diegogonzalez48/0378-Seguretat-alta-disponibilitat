@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 436" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Dos proxys que miren cap a costats diferents</title>
+<desc id="d">El proxy directe és a la sortida i representa la gent de dins quan navega. El proxy invers és a l&#x27;entrada i representa els servidors web davant dels visitants.</desc>
+<defs><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker></defs>
+<rect x="1" y="1" width="798" height="434" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Dos proxys que miren cap a costats diferents</text>
+<rect x="28" y="62" width="744" height="148" rx="12" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="42" y="85" font-size="15" fill="#0b57a4" text-anchor="start" font-weight="700">Proxy directe: surt en nom de la gent de dins</text>
+<text x="400" y="196" font-size="14" fill="#17313a" text-anchor="middle" font-weight="600">Identifica usuaris, filtra i desa còpies. Protegeix la gent.</text>
+<rect x="330" y="102" width="140" height="70" rx="9" fill="#ffffff" stroke="#0b57a4" stroke-width="2.4"/>
+<rect x="28" y="226" width="744" height="148" rx="12" fill="#fdeedd" stroke="#a34700" stroke-width="1.6"/>
+<text x="42" y="249" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">Proxy invers: rep en nom dels servidors</text>
+<text x="400" y="360" font-size="14" fill="#17313a" text-anchor="middle" font-weight="600">Posa el TLS, reparteix i amaga els de dins. Protegeix els servidors.</text>
+<rect x="330" y="266" width="140" height="70" rx="9" fill="#ffffff" stroke="#a34700" stroke-width="2.4"/>
+<text x="400" y="130" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Squid</text>
+<text x="400" y="150" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">3128</text>
+<text x="400" y="294" font-size="15" fill="#a34700" text-anchor="middle" font-weight="700">Nginx, HAProxy</text>
+<text x="400" y="314" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">443</text>
+<rect x="90" y="101" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="94" y="105" width="32" height="19" fill="#fff"/><path d="M106 128h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<polyline points="140,118 326,128.0" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="90" y="141" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="94" y="145" width="32" height="19" fill="#fff"/><path d="M106 168h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<polyline points="140,158 326,148.0" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<polyline points="474,138 620,138" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<path d="M636 156a15 15 0 0 1 1-30a22 22 0 0 1 41-6a17 17 0 0 1 25 14a11 11 0 0 1 1 22z" fill="#f1f5f6" stroke="#48606a" stroke-width="2.2"/>
+<text x="668" y="144" font-size="13" fill="#17313a" text-anchor="middle" font-weight="600">Internet</text>
+<path d="M76 318a15 15 0 0 1 1-30a22 22 0 0 1 41-6a17 17 0 0 1 25 14a11 11 0 0 1 1 22z" fill="#f1f5f6" stroke="#48606a" stroke-width="2.2"/>
+<text x="108" y="306" font-size="13" fill="#17313a" text-anchor="middle" font-weight="600">Internet</text>
+<polyline points="152,300 326,300" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="618" y="256" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="654" cy="262.5" r="2.4" fill="#fff"/><rect x="624" y="261.2" width="16" height="2.6" fill="#fff"/>
+<rect x="618" y="271" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="654" cy="277.5" r="2.4" fill="#fff"/><rect x="624" y="276.2" width="16" height="2.6" fill="#fff"/>
+<rect x="618" y="286" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="654" cy="292.5" r="2.4" fill="#fff"/><rect x="624" y="291.2" width="16" height="2.6" fill="#fff"/>
+<text x="674" y="283" font-size="14" fill="#17313a" text-anchor="start" font-weight="700">web01</text>
+<polyline points="474,289.0 612,278" fill="none" stroke="#a34700" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="618" y="304" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="654" cy="310.5" r="2.4" fill="#fff"/><rect x="624" y="309.2" width="16" height="2.6" fill="#fff"/>
+<rect x="618" y="319" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="654" cy="325.5" r="2.4" fill="#fff"/><rect x="624" y="324.2" width="16" height="2.6" fill="#fff"/>
+<rect x="618" y="334" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="654" cy="340.5" r="2.4" fill="#fff"/><rect x="624" y="339.2" width="16" height="2.6" fill="#fff"/>
+<text x="674" y="331" font-size="14" fill="#17313a" text-anchor="start" font-weight="700">web02</text>
+<polyline points="474,313.0 612,326" fill="none" stroke="#a34700" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="28" y="390" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="414" font-size="13" fill="#17313a" text-anchor="start" font-weight="400">Darrere d&#x27;un proxy invers, els servidors no han de ser accessibles directament: si ho són, no protegeix de res.</text>
+</svg>

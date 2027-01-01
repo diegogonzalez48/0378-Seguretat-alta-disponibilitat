@@ -8,21 +8,24 @@ servidors sense afectar ningú.
 
 La topologia creix al llarg del curs. A partir de l'A4 és aquesta:
 
-```text
-                 «Internet» simulada (xarxa interna WAN 10.0.0.0/24)
-                        │                         │
-                 client remot (10.0.0.50)    atacant Kali (10.0.0.66)
-                        │
-                ┌───────┴────────┐
-                │  fw01          │  OPNsense 26.7 (o Ubuntu amb nftables)
-                │  WAN 10.0.0.2  │
-                └──┬──────────┬──┘
-     LAN 192.168.10.0/24      DMZ 172.16.0.0/24
-        │                        │
-   pc01 Windows 11 (.20)    web01 Ubuntu 26.04 (.10)  ── web02 (.11) a l'A7
-   srv01 Ubuntu (.10):      proxy01 Squid (.20)
-   FreeRADIUS, Wazuh
-```
+[![El tallafocs fw01 separa internet, la LAN i la DMZ; la DMZ no pot començar connexions cap a la LAN](assets/images/zones-perimetre.svg){ width="800" loading=lazy }](assets/images/zones-perimetre.svg)
+
+??? note "El mateix esquema, amb tots els detalls"
+    ```text
+                     «Internet» simulada (xarxa interna WAN 10.0.0.0/24)
+                            │                         │
+                     client remot (10.0.0.50)    atacant Kali (10.0.0.66)
+                            │
+                    ┌───────┴────────┐
+                    │  fw01          │  OPNsense 26.7 (o Ubuntu amb nftables)
+                    │  WAN 10.0.0.2  │
+                    └──┬──────────┬──┘
+         LAN 192.168.10.0/24      DMZ 172.16.0.0/24
+            │                        │
+       pc01 Windows 11 (.20)    web01 Ubuntu 26.04 (.10)  ── web02 (.11) a l'A7
+       srv01 Ubuntu (.10):      proxy01 Squid (.20)
+       FreeRADIUS, Wazuh
+    ```
 
 | Xarxa interna | Ús |
 | --- | --- |
